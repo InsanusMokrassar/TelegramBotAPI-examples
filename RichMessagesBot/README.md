@@ -8,7 +8,7 @@ and replies that preserve a user's rich-text selection.
 
 ## Commands
 
-The bot installs nine commands in Telegram's default command menu. Three
+The bot installs ten commands in Telegram's default command menu. Three
 additional handlers can be invoked by typing their commands manually.
 
 | Command | In menu | Demonstration |
@@ -21,6 +21,7 @@ additional handlers can be invoked by typing their commands manually.
 | `/rich_blocks` | Yes | Sends a smaller, directly constructed block tree with headings, formatted paragraphs, ordered and unordered checkbox lists, a divider, preformatted Kotlin, and a quotation. |
 | `/rich_10_3` | Yes | Sends an inline `RichTextButton`, three aligned `InputRichBlockButtons` rows with URL, callback, inline-query, copy-text, and disabled actions, a compact table, an expandable quotation, and a document block. |
 | `/rich_quote` | Yes | Sends an expandable quotation containing a formatted paragraph and a list with a typed TON address. Send the command as a quoted reply to reproduce the selected passage. |
+| `/card_entity` | Yes | Sends a 16-digit test number without spaces using `bankCardNumber` and checks the returned `BankCardNumberTextSource`. During a live check Telegram recognized the contiguous digits and returned the spaced form as plain text. |
 | `/rich_draft` | Yes | In a private chat, streams three Markdown revisions with `canStop` and `keepOnStop`, one second apart, then sends a normal final rich message unless generation is stopped. |
 | `/rich_blocks_draft` | Yes | In a private chat, streams two draft-only `thinking()` blocks with `canStop` and `keepOnStop`, then sends a normal typed-block answer unless generation is stopped. |
 | `/rich_edit` | Yes | Sends a Markdown rich message, waits two seconds, and replaces its rich content with `EditChatMessageRichText`. |
@@ -44,7 +45,7 @@ when stopped, they leave the retained draft untouched and log the event.
 | Any photo | Reuses the received Telegram file ID without downloading it. The bot first sends HTML whose `tg://photo?id=userphoto` reference is resolved by `InputRichMessageMedia`, then sends the same photo as a typed `photo()` block. |
 | Any document | Reuses the received file ID through a `tg://document?id=userdocument` HTML reference, then downloads the file and sends it again as a multipart upload nested in a typed `document()` block. Large documents are therefore held in memory. |
 | A `rich_10_3_callback` rich button | Answers the callback with a notification confirming that the rich-message button was received. |
-| Any incoming rich message | Logs right-to-left state and every parsed block, replies with the block count, and resends the rich message with `createResend`. The `onlyRichMessageContentMessages` flow also logs its block count. |
+| Any incoming rich message | Logs each block and the child blocks of expandable quotations, replies with the block count, and resends the message with `createResend`. The `onlyRichMessageContentMessages` flow also logs its block count. |
 | Any inline query | Returns uncached HTML and Markdown articles whose selected messages use `InputRichMessageContent`. |
 | A text guest request containing `/rich_guest` | Returns one inline article containing the full Markdown fixture. This is a substring check, not a registered bot command. Non-text guest requests and text without that exact case-sensitive substring are ignored by this handler. |
 

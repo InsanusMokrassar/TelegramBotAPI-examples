@@ -37,9 +37,11 @@ import dev.inmo.tgbotapi.types.chat.PublicChat
 import dev.inmo.tgbotapi.types.chat.member.AdministratorChatMember
 import dev.inmo.tgbotapi.types.chat.member.ChatCommonAdministratorRights
 import dev.inmo.tgbotapi.types.commands.BotCommandScope
+import dev.inmo.tgbotapi.types.message.HTML
 import dev.inmo.tgbotapi.types.message.abstracts.ChatMessage
 import dev.inmo.tgbotapi.types.request.RequestId
 import dev.inmo.tgbotapi.utils.*
+import dev.inmo.tgbotapi.utils.extensions.toHtml
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
@@ -233,14 +235,20 @@ suspend fun main(args: Array<String>) {
         ) { message, arguments ->
             val targetId = arguments.getOrNull(0)?.toLongOrNull()
             val recordUrl = arguments.getOrNull(1)
-            if (arguments.size != 2 || targetId == null || recordUrl == null || !recordUrl.startsWith("https://")) {
-                reply(message, "Usage: /verify <user_or_chat_id> <https_record_url>")
+            val format = arguments.getOrNull(2) ?: "entities"
+            if (arguments.size !in 2..3 || targetId == null || recordUrl == null ||
+                !recordUrl.startsWith("https://") || format !in listOf("entities", "html")
+            ) {
+                reply(message, "Usage: /verify <user_or_chat_id> <https_record_url> [entities|html]")
                 return@onCommandWithArgs
             }
             val target = getChat(ChatId(RawChatId(targetId)))
-            verifyChat(target, buildEntities {
-                link("Verification record", recordUrl)
-            })
+            if (format == "html") {
+                val href = recordUrl.toHtml().replace("\"", "&quot;")
+                verifyChat(target, "<a href=\"$href\">Verification record</a>", customDescriptionParseMode = HTML)
+            } else {
+                verifyChat(target, buildEntities { link("Verification record", recordUrl) })
+            }
             reply(message, "Verified ${target.id}.")
         }
 

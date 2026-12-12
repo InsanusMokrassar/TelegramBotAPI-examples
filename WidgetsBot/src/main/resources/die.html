@@ -4,12 +4,16 @@
     <h3>Last roll</h3>
     <p id="last-roll">No rolls yet</p>
     <button id="roll" disabled>Roll a die</button>
+    <button id="wallet-card" hidden disabled>Show my wallet card</button>
+    <button id="sign" hidden disabled>Sign sample text</button>
     <p id="answer"></p>
     <script>
         const widget = window.TelegramWidget;
         if (widget) {
             const lastRoll = document.getElementById('last-roll');
-            const button = document.getElementById('roll');
+            const rollButton = document.getElementById('roll');
+            const cardButton = document.getElementById('wallet-card');
+            const signButton = document.getElementById('sign');
             const answer = document.getElementById('answer');
 
             function render() {
@@ -21,14 +25,34 @@
             widget.watchPublicData();
             render();
 
-            button.disabled = !widget.viewer;
-            button.addEventListener('click', () => {
-                button.disabled = true;
-                widget.request('roll').then(
-                    response => { answer.textContent = response.result; },
-                    error => { answer.textContent = 'Roll failed (' + error.code + ').'; }
-                ).finally(() => { button.disabled = false; });
-            });
+            function enableButtons(enabled) {
+                for (const button of [rollButton, cardButton, signButton]) {
+                    button.disabled = !enabled;
+                }
+            }
+
+            async function showAnswer(request) {
+                enableButtons(false);
+                try {
+                    const response = await request();
+                    answer.textContent = response.result;
+                } catch (error) {
+                    answer.textContent = 'Request failed (' + error.code + ').';
+                } finally {
+                    enableButtons(Boolean(widget.viewer));
+                }
+            }
+
+            enableButtons(Boolean(widget.viewer));
+            rollButton.addEventListener('click', () => showAnswer(() => widget.request('roll')));
+            if (widget.wallet) {
+                cardButton.hidden = false;
+                cardButton.addEventListener('click', () => showAnswer(() =>
+                    widget.request('wallet-card', { wallet: true })));
+                signButton.hidden = false;
+                signButton.addEventListener('click', () => showAnswer(() =>
+                    widget.wallet.signData({ type: 'text', text: 'WidgetsBot sample signature' }, 'die-signature')));
+            }
         }
     </script>
 </body>

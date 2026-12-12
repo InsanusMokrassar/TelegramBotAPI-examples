@@ -13,7 +13,9 @@ For every inline query, the bot:
 - provides the next numeric offset for pagination; and
 - adds a button that opens a `/start` deep link for the current page. The bot replies with that deep-link parameter.
 
-The bot also prints its own account information at startup, logs received updates, and prints polling exceptions.
+At startup the bot reads `BotFullInfo` from `getMe` and prints `inlineQueryPlaceholder` and
+`needsInlineQueryLocation`. These fields report the prompt shown to users and whether inline queries
+request the user's location. The bot also logs received updates and polling exceptions.
 
 ## Setup
 

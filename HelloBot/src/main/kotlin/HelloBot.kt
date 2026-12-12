@@ -1,5 +1,6 @@
 import dev.inmo.micro_utils.coroutines.subscribeLoggingDropExceptions
 import dev.inmo.tgbotapi.extensions.api.bot.getMe
+import dev.inmo.tgbotapi.extensions.api.bot.setMySettings
 import dev.inmo.tgbotapi.extensions.api.chat.get.getChat
 import dev.inmo.tgbotapi.extensions.api.send.reply
 import dev.inmo.tgbotapi.extensions.behaviour_builder.telegramBotWithBehaviourAndLongPolling
@@ -23,7 +24,7 @@ import kotlinx.coroutines.Dispatchers
  * Content messages are handled when their text contains the bot's full
  * username. The reply varies for private, group, channel, and business chats.
  *
- * @param args the bot token at index `0`; any remaining arguments are ignored
+ * @param args the bot token followed by the optional `groupPrivacy` flag
  * @throws NoSuchElementException when no bot token is supplied
  */
 @OptIn(PreviewFeature::class)
@@ -31,6 +32,9 @@ suspend fun main(vararg args: String) {
     val botToken = args.first()
 
     telegramBotWithBehaviourAndLongPolling(botToken, CoroutineScope(Dispatchers.IO)) {
+        if ("groupPrivacy" in args) {
+            setMySettings(canJoinGroups = true, canReadAllGroupMessages = false)
+        }
         val me = getMe()
         val usernames = listOfNotNull(me.username) + me.activeUsernames
         onContentMessage(

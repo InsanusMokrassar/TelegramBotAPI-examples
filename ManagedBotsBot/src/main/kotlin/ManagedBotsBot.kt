@@ -32,6 +32,7 @@ import dev.inmo.tgbotapi.types.RawChatId
 import dev.inmo.tgbotapi.types.Username
 import dev.inmo.tgbotapi.types.buttons.KeyboardButtonRequestManagedBot
 import dev.inmo.tgbotapi.types.buttons.PreparedKeyboardButtonId
+import dev.inmo.tgbotapi.types.chat.PrivateChat
 import dev.inmo.tgbotapi.types.message.abstracts.ChatContentMessage
 import dev.inmo.tgbotapi.types.request.RequestId
 import dev.inmo.tgbotapi.types.toChatId
@@ -105,9 +106,15 @@ suspend fun main(vararg args: String) {
         }
 
         val requestId = RequestId(0)
-        onCommand("keyboard") {
+        onCommandWithArgs("keyboard", initialFilter = { it.chat is PrivateChat }) { message, arguments ->
+            val name = arguments.firstOrNull()?.removePrefix("@") ?: "some_sample_bot"
+            val suffixes = listOf("bot", "agent", "ai", "app", "game", "gay")
+            if (arguments.size > 1 || !suffixes.any { name.endsWith(it, ignoreCase = true) }) {
+                reply(message, "Usage: /keyboard <suggested_username> (ending in ${suffixes.joinToString()})")
+                return@onCommandWithArgs
+            }
             reply(
-                it,
+                message,
                 "Keyboard",
                 replyMarkup = flatReplyKeyboard(
                     resizeKeyboard = true,
@@ -118,7 +125,7 @@ suspend fun main(vararg args: String) {
                         KeyboardButtonRequestManagedBot(
                             requestId = requestId,
                             suggestedName = "SampleName",
-                            suggestedUsername = Username("@some_sample_bot")
+                            suggestedUsername = Username.prepare(name)
                         )
                     )
                 }

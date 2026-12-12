@@ -18,7 +18,7 @@ Bot handlers include:
   an in-memory map; it sends no confirmation;
 - any other command — help for `/inline` and `/reply_markup`;
 - inline queries — an **Open webApp** results button;
-- write-access-allowed events with a Web App name — a thank-you message.
+- write-access-allowed events — identify a Web App link by `FromWebAppLink.webAppName` or acknowledge a grant through the attachment menu with `FromAttachmentMenu`.
 
 Only `/reply_markup` and `/inline` are registered in Telegram's command menu. Bot
 information and every update are printed to standard output.

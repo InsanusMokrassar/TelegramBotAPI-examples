@@ -8,8 +8,11 @@ user's personal-channel messages, and trying bot-to-bot messages.
 - `/start` prints the triggering update, context data, and full chat information;
   it sends no reply.
 - `/canManageBots` replies whether `getMe` reports that this bot can manage bots.
-- `/keyboard` sends a one-time keyboard for creating a managed bot with suggested
-  name `SampleName` and username `@some_sample_bot`.
+- In a private chat, `/keyboard` opens a managed-bot request with the suggested username
+  `@some_sample_bot`. Use `/keyboard my_sample_agent` to suggest a different name.
+  Premium owners can assign secondary usernames ending in `agent`, `ai`, `app`, `game` or `gay`
+  to up to two owned bots. Telegram assigns a regular primary username ending in `bot` when
+  the owner chooses a secondary name. [Managed-bot keyboard](https://core.telegram.org/bots/api#keyboardbuttonrequestmanagedbot)
 - `/replaceToken`, when sent as a reply to a managed-bot-created service message,
   replaces that bot's token and replies with the new token.
 - `/get_bot_access_settings <botId>` shows whether access is restricted and lists

@@ -38,6 +38,7 @@ import dev.inmo.tgbotapi.types.ReplyParameters
 import dev.inmo.tgbotapi.types.TelegramDate
 import dev.inmo.tgbotapi.types.chat.PrivateChat
 import dev.inmo.tgbotapi.types.message.content.TextContent
+import dev.inmo.tgbotapi.types.message.textsources.BankCardNumberTextSource
 import dev.inmo.tgbotapi.types.message.textsources.BotCommandTextSource
 import dev.inmo.tgbotapi.types.media.TelegramMediaAnimation
 import dev.inmo.tgbotapi.types.media.TelegramMediaAudio
@@ -52,6 +53,7 @@ import dev.inmo.tgbotapi.types.rich.InputRichMessageHTML
 import dev.inmo.tgbotapi.types.rich.InputRichMessageMarkdown
 import dev.inmo.tgbotapi.types.rich.InputRichMessageMedia
 import dev.inmo.tgbotapi.types.rich.RichBlockCaption
+import dev.inmo.tgbotapi.types.rich.RichBlockExpandableBlockQuotation
 import dev.inmo.tgbotapi.types.rich.RichBlockButtonAlignment
 import dev.inmo.tgbotapi.types.rich.RichBlockTableCellAlign
 import dev.inmo.tgbotapi.types.rich.RichBlockTableCellVAlign
@@ -64,6 +66,7 @@ import dev.inmo.tgbotapi.types.buttons.InlineKeyboardButtons.SwitchInlineQueryCh
 import dev.inmo.tgbotapi.types.directMessageThreadIdOrMessageThreadIdAsDirectMessageThreadId
 import dev.inmo.tgbotapi.types.toChatId
 import dev.inmo.tgbotapi.utils.DraftIdAllocator
+import dev.inmo.tgbotapi.utils.bankCardNumber
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -932,6 +935,15 @@ suspend fun main(vararg args: String) {
             answer(query, "Rich-message callback received")
         }
 
+        onCommand("card_entity") { command ->
+            val sent = reply(command) {
+                +"Sample card: "
+                bankCardNumber("4242424242424242")
+            }
+            val detected = sent.content.textSources.any { it is BankCardNumberTextSource }
+            reply(sent, if (detected) "Telegram returned a bank_card_number entity." else "Telegram returned plain text.")
+        }
+
         onCommand("rich_quote") { command ->
             val quote = command.content.quote
             val original = command.replyTo
@@ -1114,6 +1126,9 @@ suspend fun main(vararg args: String) {
             println("  blocks: ${richMessage.blocks.size}")
             richMessage.blocks.forEachIndexed { index, block ->
                 println("  [$index] $block")
+                if (block is RichBlockExpandableBlockQuotation) {
+                    block.blocks.forEachIndexed { childIndex, child -> println("    [$index.$childIndex] $child") }
+                }
             }
             reply(message, "Received a rich message with ${richMessage.blocks.size} block(s)")
             execute(
@@ -1164,6 +1179,7 @@ suspend fun main(vararg args: String) {
             BotCommand("rich_blocks", "Send a rich message built from the InputRichBlocks DSL"),
             BotCommand("rich_10_3", "Show Bot API 10.3 rich blocks and buttons"),
             BotCommand("rich_quote", "Select and quote a passage from a rich message"),
+            BotCommand("card_entity", "Send a sample bank card number and inspect its entity"),
             BotCommand("rich_draft", "Stream a rich message draft, then finalize it"),
             BotCommand("rich_blocks_draft", "Stream a blocks draft with thinking(), then finalize it"),
             BotCommand("rich_edit", "Send a rich message and edit it with new rich content"),

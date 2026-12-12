@@ -15,6 +15,7 @@ import dev.inmo.tgbotapi.extensions.behaviour_builder.triggers_handling.onBaseIn
 import dev.inmo.tgbotapi.extensions.behaviour_builder.triggers_handling.onCommand
 import dev.inmo.tgbotapi.extensions.behaviour_builder.triggers_handling.onUnhandledCommand
 import dev.inmo.tgbotapi.extensions.behaviour_builder.triggers_handling.onWriteAccessAllowed
+import dev.inmo.tgbotapi.types.message.ChatEvents.forum.WriteAccessAllowed
 import dev.inmo.tgbotapi.extensions.utils.types.buttons.inlineKeyboard
 import dev.inmo.tgbotapi.extensions.utils.types.buttons.replyKeyboard
 import dev.inmo.tgbotapi.extensions.utils.types.buttons.webAppButton
@@ -227,8 +228,12 @@ suspend fun main(vararg args: String) {
                 }
             )
         }
-        onWriteAccessAllowed(initialFilter = { it.chatEvent.webAppName != null }) {
-            send(it.chat, "Thanks for adding ${it.chatEvent.webAppName} to the attachment menu")
+        onWriteAccessAllowed { message ->
+            when (val event = message.chatEvent) {
+                is WriteAccessAllowed.FromWebAppLink -> send(message.chat, "Write access granted through ${event.webAppName}.")
+                WriteAccessAllowed.FromAttachmentMenu -> send(message.chat, "Write access granted through the attachment menu.")
+                else -> Unit
+            }
         }
         setMyCommands(
             BotCommand("reply_markup", "Use to get reply markup keyboard with web app trigger"),

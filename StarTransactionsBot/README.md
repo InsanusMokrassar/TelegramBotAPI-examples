@@ -12,7 +12,9 @@ refund updates, and TON wallet information.
   second program argument. It replies with the bot's first transaction page.
 - `/wallet_card` in your private chat with the bot reads the public TON wallet card
   on your profile with `getChat`. It shows the wallet address, balance in the
-  smallest units, and NFT sticker count, or reports that the card is absent.
+  smallest units, sticker count and optional background NFT address. For the first sticker it
+  displays the NFT name, the center of its `AreaPosition` as percentages, and up to three NFT
+  attributes. A wallet card with no stickers still shows the basic wallet details.
 
 The commands are not registered in Telegram's command menu.
 

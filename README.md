@@ -14,13 +14,27 @@ Run commands from the repository root and replace placeholders such as `<BOT_TOK
 
 The shortcuts show `debug` and `testServer` where supported. Pass them as bare words inside `--args`. Omit `debug` for normal logging and `testServer` to use Telegram's production Bot API.
 
-`InlineQueriesBot` accepts `configureInline` to enable inline mode. `EphemeralMessagesBot` accepts `inlineCallbacks` or `defaultCallbacks` to select how Telegram delivers button presses. Telegram saves these settings across runs. [Inline query setup](InlineQueriesBot/README.md#setup) · [Ephemeral callback modes](EphemeralMessagesBot/README.md#run)
+`InlineQueriesBot` accepts `configureInline` to enable inline mode. `EphemeralMessagesBot` accepts `defaultCallbacks`, `autoCallbacks` or `inlineCallbacks` to select how Telegram delivers button presses. Telegram saves these settings across runs. [Inline query setup](InlineQueriesBot/README.md#setup) · [Ephemeral callback modes](EphemeralMessagesBot/README.md#run)
 
 Native targets on Linux require libcurl development files, for example:
 
 ```bash
 sudo apt install libcurl4-gnutls-dev
 ```
+
+## Bot API 10.4 and 10.5
+
+| Telegram change | Example to run |
+| --- | --- |
+| HTML widgets | Create a die, resend a shared die, edit its caption, inspect an external reply, and try both inline result types. The widget handles data, signed data and transaction notifications. The README explains copy and permission rules. [WidgetsBot](WidgetsBot/README.md) |
+| Callback-only ephemeral messages | Try all 14 send methods, positional chat and callback destinations, edits and three callback delivery modes. [EphemeralMessagesBot](EphemeralMessagesBot/README.md#try-each-callback-only-send) |
+| Rich quotes and message entities | Quote a selection at its UTF-16 position, inspect nested expandable blocks, and send a rich TON address or a sample bank-card entity. [RichMessagesBot](RichMessagesBot/README.md) |
+| TON wallets and paid messages | Inspect a card, an NFT sticker's position and attributes, or handle wallet transfers and waived paid messages. The story example uses the same `AreaPosition` type. [StarTransactionsBot](StarTransactionsBot/README.md) · [BusinessConnectionsBot](BusinessConnectionsBot/README.md) |
+| Share themes | Inspect regular or custom emoji, a gift theme and the selected backdrop. [DeepLinksBot](DeepLinksBot/README.md) |
+| Gifts | Look up a collectible by name or delete an eligible regular gift from a business account. [GiftsBot](GiftsBot/README.md) · [BusinessConnectionsBot](BusinessConnectionsBot/README.md) |
+| Bot settings and profile | Read active usernames, configure group privacy, inspect inline settings, and show or hide the private topic sidebar. [HelloBot](HelloBot/README.md) · [InlineQueriesBot](InlineQueriesBot/README.md) · [TopicsHandling](TopicsHandling/README.md) |
+| Verification and managed bots | Provide the verification link as HTML or an entity. Suggest a secondary username for a Premium bot owner. [RightsChangerBot](RightsChangerBot/README.md) · [ManagedBotsBot](ManagedBotsBot/README.md) |
+| Invitations and private topic links | Generate an owner invitation, identify the inviter in the service message, and send a link to a private topic. [DeepLinksBot](DeepLinksBot/README.md) · [TopicsHandling](TopicsHandling/README.md) |
 
 ## Modules
 

@@ -30,10 +30,13 @@ import dev.inmo.tgbotapi.extensions.utils.types.buttons.flatInlineKeyboard
 import dev.inmo.tgbotapi.requests.abstracts.asMultipartFile
 import dev.inmo.tgbotapi.types.BotCommand
 import dev.inmo.tgbotapi.types.CallbackQueryMode
+import dev.inmo.tgbotapi.types.EphemeralMessageParameters
 import dev.inmo.tgbotapi.types.ephemeralReplyReceiverUserIdOrNull
 import dev.inmo.tgbotapi.types.media.TelegramMediaLivePhoto
 import dev.inmo.tgbotapi.types.media.TelegramMediaPhoto
+import dev.inmo.tgbotapi.types.message.abstracts.ChatMessage
 import dev.inmo.tgbotapi.types.message.abstracts.PossiblyEphemeralMessage
+import dev.inmo.tgbotapi.types.queries.callback.MessageDataCallbackQuery
 import dev.inmo.tgbotapi.types.rich.InputRichMessageBlocks
 import korlibs.time.seconds
 import kotlinx.coroutines.delay
@@ -44,7 +47,8 @@ import kotlinx.coroutines.flow.first
  * Runs the ephemeral-messages example bot using long polling.
  *
  * `/ephemeral` posts an inline button whose callback sends a separate rich message visible only to
- * the user who pressed it, edits that message, and deletes it. `/ephemeral_photo` demonstrates uploading new media
+ * the user who pressed it, edits that message, and deletes it. `/ephemeral_preview` sends a private preview
+ * of the user's selected message using the callback ID. `/ephemeral_photo` demonstrates uploading new media
  * to an ephemeral edit and moving its caption above the media. `/ephemeral_live_photo` demonstrates collecting both
  * multipart files of a Live Photo edit. Incoming [PossiblyEphemeralMessage] instances receive both an automatic
  * ephemeral [reply] and an explicit [replyToEphemeral].
@@ -73,10 +77,13 @@ suspend fun main(vararg args: String) {
     ) {
         when {
             "inlineCallbacks" in args -> setMySettings(callbackQueryMode = CallbackQueryMode.Inline)
+            "autoCallbacks" in args -> setMySettings(callbackQueryMode = CallbackQueryMode.Auto)
             "defaultCallbacks" in args -> setMySettings(callbackQueryMode = CallbackQueryMode.Default)
         }
         val me = getMe()
         println("Bot info: $me")
+
+        registerCallbackPreviews()
 
         // Post (in a group) a message with an inline button. Tapping it triggers an ephemeral reply that is
         // visible only to the user who tapped.
@@ -92,17 +99,26 @@ suspend fun main(vararg args: String) {
 
         // Telegram resolves the destination from the callback, including callbacks carrying an inline message ID.
         onDataCallbackQuery("reveal") { query ->
-            val sent = sendRichMessage(
-                callbackQueryId = query.id,
-                richMessage = InputRichMessageBlocks {
-                    paragraph {
-                        plain("🔒 ${query.from.firstName}, here is your personal secret: ")
-                        code("42")
-                    }
-                },
-                replaceCallbackQueryMessage = false,
-            )
-            answer(query)
+            val secret = InputRichMessageBlocks {
+                paragraph {
+                    plain("🔒 ${query.from.firstName}, here is your personal secret: ")
+                    code("42")
+                }
+            }
+            val source = (query as? MessageDataCallbackQuery)?.message as? ChatMessage
+            val sent = try {
+                if (source == null) {
+                    sendRichMessage(callbackQueryId = query.id, richMessage = secret)
+                } else {
+                    reply(
+                        source,
+                        secret,
+                        ephemeralMessageParameters = EphemeralMessageParameters(callbackQueryId = query.id),
+                    )
+                }
+            } finally {
+                answer(query)
+            }
 
             val ephemeralMessageId = (sent as? PossiblyEphemeralMessage)?.ephemeralMessageId
                 ?: return@onDataCallbackQuery
@@ -214,6 +230,7 @@ suspend fun main(vararg args: String) {
         setMyCommands(
             // isEphemeral marks a command whose response is an ephemeral (personal) message
             BotCommand("ephemeral", "Post a button that reveals an ephemeral (personal) message", isEphemeral = true),
+            BotCommand("ephemeral_preview", "Preview a message you replied to using a private callback reply"),
             BotCommand("ephemeral_photo", "Re-upload a photo through an ephemeral media edit", isEphemeral = true),
             BotCommand("ephemeral_live_photo", "Re-upload both files of an ephemeral Live Photo", isEphemeral = true),
         )

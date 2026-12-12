@@ -93,6 +93,18 @@ suspend fun main(vararg args: String) {
                 +"Wallet "
                 tonAddress(card.address.value)
                 +"\nBalance of ${card.amount} in the smallest units\n${card.stickers.size} NFT stickers"
+                card.backgroundNftAddress?.let { address ->
+                    +"\nBackground NFT: "
+                    tonAddress(address.value)
+                }
+                card.stickers.firstOrNull()?.let { sticker ->
+                    val nft = sticker.nft
+                    +"\nFirst sticker: ${nft.name.take(96)}"
+                    +"\nCenter: ${sticker.position.x.of100}% across, ${sticker.position.y.of100}% down"
+                    for (attribute in nft.attributes.orEmpty().take(3)) {
+                        +"\n${attribute.traitType.take(64)}: ${attribute.value.take(96)}"
+                    }
+                }
             }
         }
 

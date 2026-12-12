@@ -69,6 +69,8 @@ suspend fun doInlineQueriesBot(token: String, configureInline: Boolean = false) 
             println(it)
         }
 
-        println(getMe())
+        val profile = getMe()
+        println("Inline query placeholder: ${profile.inlineQueryPlaceholder ?: "(Telegram default)"}")
+        println("Requests the user's location with inline queries: ${profile.needsInlineQueryLocation}")
     }.join()
 }
