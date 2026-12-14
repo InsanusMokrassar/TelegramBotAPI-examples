@@ -5,9 +5,8 @@ message addresses the bot by username.
 
 ## Trigger and replies
 
-There are no slash commands. The bot handles a content message only when its
-text contains the bot's full username. This is a case-sensitive substring
-check; messages without text or without the username are ignored.
+The bot greets messages whose text contains its primary username or an active alias
+returned by `getMe`. The match includes the leading `@` and ignores case.
 
 - In a private chat, it replies with a MarkdownV2 text mention of the user.
 - In a group or supergroup, it greets the group and links its title to a public
@@ -38,6 +37,25 @@ From the repository root, pass the token as the first positional argument:
 ./gradlew :HelloBot:run --args="BOT_TOKEN"
 ```
 
-The token is required. Additional command-line arguments are ignored. The bot
-runs until the process is stopped and uses long polling, so no webhook setup is
-needed.
+Pass `groupPrivacy` after the token to allow users to add the bot to groups and enable
+Telegram's group privacy mode. The example calls `setMySettings(canJoinGroups = true,
+canReadAllGroupMessages = false)`. Telegram saves both settings. Running with only the
+token reads the bot's existing profile and starts long polling.
+
+## Choosing bot settings
+
+Each call to `setMySettings` updates the supplied parameters. Arguments from several rows can be
+combined in the same call. [Telegram bot settings](https://core.telegram.org/bots/api#setmysettings)
+
+| Capability | Kotlin arguments to `setMySettings` |
+| --- | --- |
+| Let users add the bot to groups with privacy mode enabled | `canJoinGroups = true, canReadAllGroupMessages = false` |
+| Enable inline search, set its prompt, and skip the location prompt | `supportsInlineQueries = true, inlineQueryPlaceholder = "Search articles", needsInlineQueryLocation = false` |
+| Receive about one in ten chosen inline results | `inlineFeedbackShareDenominator = InlineFeedbackShareDenominator.OneInTen` |
+| Show topics in the private chat sidebar and let users create topics | `hasTopicsEnabled = true, hasTopicSidebar = true, allowsUsersToCreateTopics = true` |
+| Select how button callbacks identify a message | `callbackQueryMode = CallbackQueryMode.Auto` |
+| Accept business connections | `canConnectToBusiness = true` |
+| Allow creation of bots managed by this bot | `canManageBots = true` |
+| Accept queries from chats the bot has not joined | `supportsGuestQueries = true` |
+| Allow assigning the bot to process join requests | `supportsJoinRequestQueries = true` |
+| Allow messages between bots | `canCommunicateWithBots = true` |

@@ -17,7 +17,8 @@ In a private chat, `/start_test_topics` first checks the bot's `has_topics_enabl
 The bot replies to these service events:
 
 - forum topic created or edited;
-- private topic created or edited;
+- private topic created or edited. The creation reply includes a link that reopens the topic in the user's private
+  chat with the bot when Telegram supplies the thread ID;
 - forum topic reopened;
 - General topic hidden or unhidden.
 
@@ -36,7 +37,10 @@ At startup the bot flushes accumulated updates before registering its handlers, 
 
 ## Arguments
 
-The first argument is the required bot token. Additional arguments are ignored; there is no debug option.
+The first argument is the bot token. To enable private topics and show them in a sidebar, add
+`showTopicSidebar`. To hide the sidebar, use `hideTopicSidebar`. The example applies the selected
+setting with `setMySettings` and prints `BotFullInfo.hasTopicsEnabled` and `hasTopicSidebar` from
+`getMe`. Running with only the token reads the current settings. Telegram saves changes across launches.
 
 ## Launch
 

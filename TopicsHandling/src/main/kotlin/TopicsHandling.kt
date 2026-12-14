@@ -7,6 +7,7 @@ import dev.inmo.micro_utils.coroutines.subscribeSafelyWithoutExceptions
 import dev.inmo.tgbotapi.bot.TelegramBot
 import dev.inmo.tgbotapi.extensions.api.bot.getMe
 import dev.inmo.tgbotapi.extensions.api.bot.setMyCommands
+import dev.inmo.tgbotapi.extensions.api.bot.setMySettings
 import dev.inmo.tgbotapi.extensions.api.chat.forum.*
 import dev.inmo.tgbotapi.extensions.api.send.reply
 import dev.inmo.tgbotapi.extensions.behaviour_builder.telegramBotWithBehaviourAndLongPolling
@@ -19,6 +20,8 @@ import dev.inmo.tgbotapi.extensions.behaviour_builder.triggers_handling.onGenera
 import dev.inmo.tgbotapi.extensions.behaviour_builder.triggers_handling.onGeneralForumTopicUnhidden
 import dev.inmo.tgbotapi.extensions.behaviour_builder.triggers_handling.onPrivateForumTopicCreated
 import dev.inmo.tgbotapi.extensions.behaviour_builder.triggers_handling.onPrivateForumTopicEdited
+import dev.inmo.tgbotapi.extensions.behaviour_builder.utils.botInfo
+import dev.inmo.tgbotapi.extensions.utils.formatting.link
 import dev.inmo.tgbotapi.extensions.utils.forumChatOrNull
 import dev.inmo.tgbotapi.extensions.utils.forumContentMessageOrNull
 import dev.inmo.tgbotapi.extensions.utils.privateChatOrNull
@@ -39,9 +42,12 @@ import kotlinx.coroutines.delay
  * The bot exposes destructive forum-topic test commands, reports selected topic service events, and flushes pending
  * updates at startup before subscribing to new ones.
  *
- * @param args the Telegram bot token as the first element; additional elements are ignored
+ * @param args the bot token followed by an optional `showTopicSidebar` or `hideTopicSidebar` flag
  */
 suspend fun main(vararg args: String) {
+    val showSidebar = "showTopicSidebar" in args
+    val hideSidebar = "hideTopicSidebar" in args
+    require(!(showSidebar && hideSidebar)) { "Choose one topic sidebar setting." }
     telegramBotWithBehaviourAndLongPolling(
         args.first(),
         CoroutineScope(Dispatchers.Default),
@@ -58,6 +64,13 @@ suspend fun main(vararg args: String) {
             }
         }
     ) {
+        when {
+            showSidebar -> setMySettings(hasTopicsEnabled = true, hasTopicSidebar = true)
+            hideSidebar -> setMySettings(hasTopicSidebar = false)
+        }
+        val profile = getMe()
+        println("Private topics enabled: ${profile.hasTopicsEnabled}. Topic sidebar visible: ${profile.hasTopicSidebar}.")
+
         suspend fun TelegramBot.isPrivateForumsEnabled(): Boolean {
             val me = getMe()
             if (me.hasTopicsEnabled == false) {
@@ -65,7 +78,6 @@ suspend fun main(vararg args: String) {
             }
             return me.hasTopicsEnabled
         }
-        println()
         flushAccumulatedUpdates()
         allUpdatesFlow.subscribeLoggingDropExceptions(this) {
             println(it)
@@ -193,8 +205,9 @@ suspend fun main(vararg args: String) {
         onForumTopicCreated {
             reply(it, "Topic has been created")
         }
-        onPrivateForumTopicCreated {
-            reply(it, "Private topic has been created")
+        onPrivateForumTopicCreated { message ->
+            val topicLink = message.chat.id.threadId?.let { thread -> botInfo()?.username?.link(thread) }
+            reply(message, listOfNotNull("Private topic has been created", topicLink).joinToString("\n"))
         }
 
         onForumTopicEdited {

@@ -1,14 +1,25 @@
 # RightsChangerBot
 
-A long-polling/FSM example for changing a member's chat permissions and a channel administrator's rights with inline keyboards. The bot registers its commands in the all-group-chats scope and prints every received update to standard output.
+A long-polling/FSM example for changing a member's chat permissions and a channel administrator's rights with inline keyboards. The group command menu lists `/simple`, `/granular`, and `/rights_in_channel`. The bot prints every received update to standard output.
 
 ## Commands and callbacks
+
+### Linked verification descriptions
+
+An approved third-party verifier bot can attach a text link to its verification description. Type
+`/verify <user_or_chat_id> <https_record_url>` in the allowed user's private chat with the bot.
+Use the numeric ID of a user or chat the bot can look up. The default format builds an explicit
+text-link entity. Append `html` to send the same link using `customDescriptionParseMode = HTML`.
+The example calls `verifyChat` for a group or channel and dispatches to `verifyUser` for a private chat. Telegram displays
+**Verification record** as a link to the supplied URL. The verifier needs permission to set a custom
+description. [Telegram verification API](https://core.telegram.org/bots/api#verifychat)
 
 ### Member permissions
 
 Run these commands in a group or supergroup as a reply to a non-administrator's message:
 
 - `/simple` shows toggles for polls, other messages, and web-page previews. Changes use Telegram's dependent/common permission model (`useIndependentChatPermissions = false`), so related permissions may change together.
+- The **Send other messages** toggle controls `canSendOtherMessages`. This permission also covers HTML widgets on Telegram servers that enable widgets in groups.
 - `/granular` shows independent toggles for text messages, other messages, audio, voice notes, video, video notes, photos, web-page previews, polls, and documents (`useIndependentChatPermissions = true`).
 
 The keyboard shows `✅` for allowed, `❌` for denied, and no suffix when Telegram reports no explicit value. Clicking a button restricts the replied-to member and edits the keyboard with the refreshed state. If the command is not a valid reply, or the target is an administrator/owner rather than a normal or restricted member, the bot usually returns without a response.
