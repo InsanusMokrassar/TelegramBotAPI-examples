@@ -1,11 +1,10 @@
 # TelegramBotAPI examples
 
-Runnable examples for [TelegramBotAPI](https://github.com/InsanusMokrassar/TelegramBotAPI) 38.0.0, covering Telegram Bot API 10.4 and 10.5. This branch uses `dev.inmo:tgbotapi:38.0.0-t1` from Maven Local. Each module has a README with its behavior, setup, permissions, and launch arguments.
+Runnable examples for [TelegramBotAPI](https://github.com/InsanusMokrassar/TelegramBotAPI) 38.1.0, covering Telegram Bot API 10.4 and 10.5. Each module has a README with its behavior, setup, permissions, and launch arguments.
 
 ## Running an example
 
-If `38.0.0-t1` is missing from Maven Local, run `./gradlew -Plibrary_version=38.0.0-t1 publishToMavenLocal`
-in the TelegramBotAPI `38.0.0` checkout.
+To use a local build of TelegramBotAPI, run `./gradlew publishToMavenLocal` in the TelegramBotAPI `38.1.0` checkout.
 
 When updating an existing examples checkout, run `./gradlew kotlinUpgradeYarnLock` if Kotlin/JS reports
 that the local `yarn.lock` has changed.
